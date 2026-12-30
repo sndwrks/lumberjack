@@ -41,7 +41,13 @@ async function addToCache (log) {
     try {
       await axios.post(globalURL, body, config);
     } catch (e) {
-      console.error('woops pushin aint workin', e.response);
+      // only log safe fields: e.response and e.config carry the api key,
+      // the Authorization header and the log batch itself
+      console.error('woops pushin aint workin', {
+        status: e.response?.status,
+        statusText: e.response?.statusText,
+        code: e.code,
+      });
       // add copy back to the cache
       logCache.push(...toSend);
     }

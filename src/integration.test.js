@@ -2,17 +2,12 @@
 import { jest } from '@jest/globals';
 import { createReadStream } from 'node:fs';
 import * as readline from 'node:readline/promises';
-import { globSync } from 'glob';
 
 import { configureLogger, beginLogging, globalEnv } from './logger.js';
 import { logCacheEmitter } from './logCache.js';
+import getNewestLogFileUrl from '../testUtils/getNewestLogFileUrl.js';
 
 // --- helpers ---
-
-function getLogFilePath () {
-  const [logPath] = globSync(['./logs/*.log']);
-  return new URL(`../${logPath}`, import.meta.url);
-}
 
 async function readLines (filePath) {
   const lines = [];
@@ -103,7 +98,7 @@ test('logger has all log level methods', () => {
 });
 
 test('log messages reach the file transport as valid JSON', async () => {
-  const lines = await readLines(getLogFilePath());
+  const lines = await readLines(getNewestLogFileUrl());
 
   expect(lines.length).toBeGreaterThanOrEqual(4);
 

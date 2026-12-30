@@ -2,9 +2,9 @@
 import { readFile } from 'node:fs/promises';
 import * as readline from 'node:readline/promises';
 import { createReadStream } from 'node:fs';
-import { globSync } from 'glob';
 
 import { configureLogger, beginLogging, globalEnv } from './logger.js';
+import getNewestLogFileUrl from '../testUtils/getNewestLogFileUrl.js';
 
 let logger;
 
@@ -24,14 +24,6 @@ const config = {
     sendLogs: true,
   },
 };
-
-function getErrorUrl () {
-  const [errorPath] = globSync(['./logs/*.log']);
-
-  const errorUrl = new URL(`../${errorPath}`, import.meta.url);
-
-  return errorUrl;
-}
 
 beforeAll(async () => {
   configureLogger(config);
@@ -92,7 +84,7 @@ test('logger should have logging functions', () => {
 });
 
 test('logger should have written a error.log file', async () => {
-  await readFile(getErrorUrl());
+  await readFile(getNewestLogFileUrl());
 });
 
 async function readFileByLine (stream, test) {
@@ -115,7 +107,7 @@ async function readFileByLine (stream, test) {
 }
 
 test('error.log lines should be json', async () => {
-  const stream = createReadStream(getErrorUrl());
+  const stream = createReadStream(getNewestLogFileUrl());
 
   await readFileByLine(stream, (line) => expect(typeof JSON.parse(line)).toBe('object'));
 });
